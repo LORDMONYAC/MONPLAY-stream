@@ -179,6 +179,7 @@ public static class W{
 `;
 const WINPS = "$ErrorActionPreference='SilentlyContinue'\nAdd-Type -TypeDefinition @'\n" + WINCS + "\n'@\n[void][W]::SetProcessDPIAware()\nwhile(($l=[Console]::In.ReadLine()) -ne $null){ $p=$l.Split('|'); $r='ERR'; try{ if($p[0] -match 'lock|alpha'){ $r=[K]::Run($p[0],[int]$p[1]) } else { $r=[W]::Run($p[0],[int]$p[1]) } }catch{}; [Console]::Out.WriteLine($r); [Console]::Out.Flush() }\n[K]::Off()\n";
 let onTop = PREFS.top ? PREFS.top === "1" : C.dockOnTop !== false; // bawaan: Dock selalu di atas aplikasi lain (matikan: "dockOnTop": false di config.json)
+let gm = null; process.on("exit", () => { if (gm) gm.kill(); });
 let wh = null, kunci = false, alpha = Math.max(30, Math.min(100, +PREFS.alpha || 100));
 const setKunci = on => { kunci = on; dockAll({ t: "kunci", on, alpha }); };
 function winCtl(mode, wait) {
@@ -257,6 +258,11 @@ wss.on("connection", s => {
   if (SET) s.send(JSON.stringify(SET.semua()));
   s.on("message", m => {
     let j; try { j = JSON.parse(m); } catch (e) { return; }
+    if (j.cmd === "game") { // buka atau tutup jendela chat untuk main game
+      if (process.platform !== "win32") return;
+      if (gm) { gm.kill(); return; }
+      gm = spawn("powershell.exe", ["-NoProfile", "-STA", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", path.join(__dirname, "overlay-game.ps1"), "-Port", String(PORT)], { windowsHide: true, stdio: "ignore" });
+      gm.on("error", () => { gm = null; log("Mode game tidak bisa dibuka"); }); gm.on("close", () => { gm = null; }); return; }
     if (j.cmd === "kunci") { if (process.platform !== "win32") { s.send(JSON.stringify({ t: "msg", text: "Kunci Dock hanya ada di Windows" })); return; } winCtl(j.on ? "lock" : "unlock", j.crop); return; }
     if (j.cmd === "alpha") { alpha = Math.max(30, Math.min(100, j.v | 0)); PREFS.alpha = String(alpha); savePrefs(); winCtl("alpha", alpha); return; }
     if (j.cmd === "ai") { if (AI) AI.cmd(j); return; }

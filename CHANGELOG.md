@@ -1,5 +1,8 @@
 # Catatan rilis
 
+## v2.4.0
+- Tombol Kunci diganti Mode Game: latar transparan, tulisan chat, angka, dan info join/like tetap jelas, klik tembus. Ctrl+Alt+K kunci/buka, Ctrl+Alt+X tutup.
+
 ## v2.3.0
 - Transparansi Dock 30-100% (menu Alat).
 - Kunci Dock: hanya chat yang tampil dan klik tembus. Buka dengan Ctrl+Alt+K.
