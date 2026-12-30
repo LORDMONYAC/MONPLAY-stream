@@ -1,5 +1,9 @@
 # Catatan rilis
 
+## v2.5.0
+- Mode Game dihapus (layar hitam). Tombol Kunci kembali.
+- Saat terkunci, chat ditampilkan putih tebal di latar hitam agar tetap terbaca ketika transparan.
+
 ## v2.4.0
 - Tombol Kunci diganti Mode Game: latar transparan, tulisan chat, angka, dan info join/like tetap jelas, klik tembus. Ctrl+Alt+K kunci/buka, Ctrl+Alt+X tutup.
 
