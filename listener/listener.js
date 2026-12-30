@@ -9,7 +9,7 @@ const server = LOKAL ? "127.0.0.1:" + PORTO : C.server, key = LOKAL ? LOKAL.kunc
 const PORT = C.dockPort || 8787, STATE = path.join(__dirname, "state.json");
 // prefs.json: pengaturan tampilan Dock (suara, ukuran, filter, dll). Disimpan di komputer ini, jadi sama di jendela Dock mana pun
 const PREFS_F = path.join(__dirname, "prefs.json"), PKEYS = ["tp", "tts", "jh", "cs", "kcm", "kcs", "kcl", "kcg", "kcn", "dz", "dph", "dhm", "fl", "vf", "vs2", "obs"];
-const PREFS = {}; try { const j = JSON.parse(fs.readFileSync(PREFS_F, "utf8")); if (j && typeof j === "object" && !Array.isArray(j)) for (const k of [...PKEYS, "top", "aiAuto", "aiN", "aiKon"]) if (typeof j[k] === "string" && j[k].length <= 4000) PREFS[k] = j[k]; } catch (e) {}
+const PREFS = {}; try { const j = JSON.parse(fs.readFileSync(PREFS_F, "utf8")); if (j && typeof j === "object" && !Array.isArray(j)) for (const k of [...PKEYS, "top", "alpha", "aiAuto", "aiN", "aiKon"]) if (typeof j[k] === "string" && j[k].length <= 4000) PREFS[k] = j[k]; } catch (e) {}
 let prefT = 0;
 const savePrefs = () => { if (prefT) return; prefT = setTimeout(() => { prefT = 0; const tmp = PREFS_F + ".tmp"; // ditunda 0,4 detik, ditulis ke file sementara lalu diganti
   try { fs.writeFileSync(tmp, JSON.stringify(PREFS)); fs.renameSync(tmp, PREFS_F); } catch (e) { log("Gagal menyimpan prefs.json: " + e.message); } }, 400); };
@@ -134,7 +134,7 @@ public static class W{
  [DllImport("user32.dll")]static extern bool GetMonitorInfo(IntPtr m,ref MI i);
  [DllImport("user32.dll")]public static extern bool SetProcessDPIAware();
  [DllImport("dwmapi.dll")]static extern int DwmGetWindowAttribute(IntPtr h,int a,out R r,int n);
- static IntPtr Find(){IntPtr f=IntPtr.Zero;EnumWindows((h,l)=>{if(IsWindowVisible(h)){StringBuilder s=new StringBuilder(256);GetWindowText(h,s,256);if(s.ToString()=="Dock Alert TikTok"){f=h;return false;}}return true;},IntPtr.Zero);return f;}
+ public static IntPtr Find(){IntPtr f=IntPtr.Zero;EnumWindows((h,l)=>{if(IsWindowVisible(h)){StringBuilder s=new StringBuilder(256);GetWindowText(h,s,256);if(s.ToString()=="Dock Alert TikTok"){f=h;return false;}}return true;},IntPtr.Zero);return f;}
  public static string Run(string mode,int waitSec){
   IntPtr h=IntPtr.Zero;DateTime end=DateTime.Now.AddSeconds(waitSec);
   while(true){h=Find();if(h!=IntPtr.Zero||DateTime.Now>end)break;Thread.Sleep(500);}
@@ -154,17 +154,41 @@ public static class W{
   else if(mode=="tall"){y=mi.work.Top-mt;hh=(mi.work.Bottom-mi.work.Top)+mt+mb;}
   else return "BADMODE";
   SetWindowPos(h,IntPtr.Zero,x,y,w,hh,NOZORDER|NOACT);return "OK";}
-}`;
-const WINPS = "$ErrorActionPreference='SilentlyContinue'\nAdd-Type -TypeDefinition @'\n" + WINCS + "\n'@\n[void][W]::SetProcessDPIAware()\nwhile(($l=[Console]::In.ReadLine()) -ne $null){ $p=$l.Split('|'); $r='ERR'; try{ $r=[W]::Run($p[0],[int]$p[1]) }catch{}; [Console]::Out.WriteLine($r); [Console]::Out.Flush() }\n";
+}public static class K{
+ [DllImport("user32.dll")]static extern int GetWindowLong(IntPtr h,int i);
+ [DllImport("user32.dll")]static extern int SetWindowLong(IntPtr h,int i,int v);
+ [DllImport("user32.dll")]static extern bool SetLayeredWindowAttributes(IntPtr h,uint k,byte a,uint f);
+ [DllImport("user32.dll")]static extern short GetAsyncKeyState(int k);
+ [DllImport("user32.dll")]static extern bool SetWindowPos(IntPtr h,IntPtr a,int x,int y,int w,int hh,uint f);
+ [DllImport("user32.dll")]static extern bool GetWindowRect(IntPtr h,out W.R r);
+ [DllImport("user32.dll")]static extern int SetWindowRgn(IntPtr h,IntPtr g,bool r);
+ [DllImport("gdi32.dll")]static extern IntPtr CreateRectRgn(int a,int b,int c,int d);
+ static IntPtr lk=IntPtr.Zero;static int alpha=100;static object g=new object();
+ static void Apply(IntPtr h,bool on){int e=GetWindowLong(h,-20);e|=0x80000;e=on?(e|0x20):(e&~0x20);SetWindowLong(h,-20,e);SetLayeredWindowAttributes(h,0,(byte)(alpha*255/100),2);}
+ public static void Off(){lock(g){if(lk==IntPtr.Zero)return;Apply(lk,false);SetWindowRgn(lk,IntPtr.Zero,true);lk=IntPtr.Zero;Console.Out.WriteLine("UNLOCKED");Console.Out.Flush();}}
+ public static string Run(string mode,int n){
+  if(mode=="unlock"){Off();return "OK";}
+  lock(g){IntPtr h=W.Find();if(h==IntPtr.Zero)return "NOWIN";
+   if(mode=="alpha"){alpha=Math.Max(30,Math.Min(100,n));Apply(h,lk!=IntPtr.Zero);return "OK";}
+   lk=h;Apply(h,true);W.R r;GetWindowRect(h,out r);
+   SetWindowRgn(h,CreateRectRgn(0,Math.Max(0,Math.Min(120,n)),r.Right-r.Left,r.Bottom-r.Top),true);
+   SetWindowPos(h,new IntPtr(-1),0,0,0,0,0x13);}
+  Thread t=new Thread(delegate(){while(lk!=IntPtr.Zero){if((GetAsyncKeyState(0x11)&0x8000)!=0&&(GetAsyncKeyState(0x12)&0x8000)!=0&&(GetAsyncKeyState(0x4B)&0x8000)!=0)Off();Thread.Sleep(80);}});
+  t.IsBackground=true;t.Start();return "LOCKED";}
+}
+`;
+const WINPS = "$ErrorActionPreference='SilentlyContinue'\nAdd-Type -TypeDefinition @'\n" + WINCS + "\n'@\n[void][W]::SetProcessDPIAware()\nwhile(($l=[Console]::In.ReadLine()) -ne $null){ $p=$l.Split('|'); $r='ERR'; try{ if($p[0] -match 'lock|alpha'){ $r=[K]::Run($p[0],[int]$p[1]) } else { $r=[W]::Run($p[0],[int]$p[1]) } }catch{}; [Console]::Out.WriteLine($r); [Console]::Out.Flush() }\n[K]::Off()\n";
 let onTop = PREFS.top ? PREFS.top === "1" : C.dockOnTop !== false; // bawaan: Dock selalu di atas aplikasi lain (matikan: "dockOnTop": false di config.json)
-let wh = null;
+let wh = null, kunci = false, alpha = Math.max(30, Math.min(100, +PREFS.alpha || 100));
+const setKunci = on => { kunci = on; dockAll({ t: "kunci", on, alpha }); };
 function winCtl(mode, wait) {
-  if (process.platform !== "win32" || !/^(top|notop|left|right|up|down|tall)$/.test(mode)) return;
+  if (process.platform !== "win32" || !/^(top|notop|left|right|up|down|tall|lock|unlock|alpha)$/.test(mode)) return;
   try {
     if (!wh) {
       wh = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-EncodedCommand", Buffer.from(WINPS, "utf16le").toString("base64")], { windowsHide: true, stdio: ["pipe", "pipe", "ignore"] });
-      wh.stdin.on("error", () => {}); wh.on("error", () => { wh = null; log("PowerShell tidak bisa dijalankan: posisi dan selalu-di-atas tidak aktif"); }); wh.on("close", () => { wh = null; });
-      wh.stdout.on("data", d => { if (/NOWIN/.test(String(d))) dockAll({ t: "msg", text: "Jendela Dock tidak ditemukan (hanya jendela Dock bawaan yang bisa diatur, bukan tab browser)" }); });
+      wh.stdin.on("error", () => {}); wh.on("error", () => { wh = null; log("PowerShell tidak bisa dijalankan: posisi dan selalu-di-atas tidak aktif"); }); wh.on("close", () => { wh = null; setKunci(false); });
+      wh.stdout.on("data", d => { const o = String(d); if (/UNLOCKED/.test(o)) setKunci(false); else if (/LOCKED/.test(o)) setKunci(true);
+        if (/NOWIN/.test(o)) dockAll({ t: "msg", text: "Jendela Dock tidak ditemukan (hanya jendela Dock bawaan yang bisa diatur, bukan tab browser)" }); });
     }
     wh.stdin.write(mode + "|" + (wait | 0) + "\n");
   } catch (e) { wh = null; }
@@ -227,11 +251,14 @@ const wss = new WebSocket.Server({ noServer: true, maxPayload: 65536, verifyClie
 let AI = null; try { AI = require("./saran.js")({ url: `http${AMAN}://${server}/api/saran`, key, hist: () => hist, cnt, live: () => status === "live" || ytSt === "live", muted, tanda: id => SET ? SET.label(id) : "", lokal: () => ({ cloud: ready, live: status === "live" || ytSt === "live", widget: stu("klien") || 0 }), prefs: PREFS, save: savePrefs, dockAll, log }); } catch (e) { log("saran.js tidak ditemukan atau rusak: saran AI mati (" + e.message + ")"); }
 wss.on("connection", s => {
   docks.add(s); s.on("close", () => docks.delete(s));
+  s.send(JSON.stringify({ t: "kunci", on: kunci, alpha }));
   s.send(JSON.stringify({ t: "hello", st: status, sx: statusX, user: username, yt: { s: ytSt, why: ytWhy, src: ytSrc }, hist: hist.filter(e => !(e.k === "chat" && muted(e.uid))), cnt, pin, mutes: muteList(), vips: [...vips.keys()], hl: HL, bad: BAD, cs: CSND, base: "https://" + server, rk: rkNew && lastRecap ? { id: lastRecap.id, start: lastRecap.start, dur: lastRecap.dur } : null, top: onTop, studio: STU ? STU.hello() : null, vw: [...vw].map(([id, v]) => vrow(id, v)) }));
   if (AI) s.send(JSON.stringify(AI.state()));
   if (SET) s.send(JSON.stringify(SET.semua()));
   s.on("message", m => {
     let j; try { j = JSON.parse(m); } catch (e) { return; }
+    if (j.cmd === "kunci") { if (process.platform !== "win32") { s.send(JSON.stringify({ t: "msg", text: "Kunci Dock hanya ada di Windows" })); return; } winCtl(j.on ? "lock" : "unlock", j.crop); return; }
+    if (j.cmd === "alpha") { alpha = Math.max(30, Math.min(100, j.v | 0)); PREFS.alpha = String(alpha); savePrefs(); winCtl("alpha", alpha); return; }
     if (j.cmd === "ai") { if (AI) AI.cmd(j); return; }
     if (j.cmd === "start") { // TikTok, YouTube, atau keduanya sekaligus
       const u = String(j.user || "").trim().replace(/^@/, ""), y = String(j.yt || "").trim().slice(0, 200), say = text => s.send(JSON.stringify({ t: "msg", text }));
@@ -310,7 +337,7 @@ srv.listen(PORT, "127.0.0.1", () => {
   const b = findBrowser();
   if (!b) { log("Chrome/Edge tidak ditemukan. Buka manual di browser: " + url); return; }
   spawn(b, ["--app=" + url, "--window-size=440,700"], { detached: true, stdio: "ignore" }).on("error", () => log("Buka manual di browser: " + url)).unref();
-  if (onTop) winCtl("top", 25); // tunggu jendela Dock muncul (maks 25 detik) lalu pasang selalu-di-atas
+  if (onTop) winCtl("top", 25); if (alpha < 100) setTimeout(() => winCtl("alpha", alpha), 8000); // tunggu jendela Dock muncul (maks 25 detik) lalu pasang selalu-di-atas
 });
 
 // ---- TikTok (library memakai data v3: komentar = "content", gift = "gift") ----

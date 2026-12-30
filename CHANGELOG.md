@@ -1,5 +1,9 @@
 # Catatan rilis
 
+## v2.3.0
+- Transparansi Dock 30-100% (menu Alat).
+- Kunci Dock: hanya chat yang tampil dan klik tembus. Buka dengan Ctrl+Alt+K.
+
 ## v2.2.2
 - Gambar karakter bot diganti gambar polos.
 
