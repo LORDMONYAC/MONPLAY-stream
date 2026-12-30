@@ -1,0 +1,12 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MONPLAY stream: cadangan dan suara</title>
+<style>:root{color-scheme:light dark}body{font:16px system-ui,sans-serif;max-width:32rem;margin:auto;padding:1rem}fieldset{margin:1rem 0;padding:1rem}button,input{font:inherit;margin:.3rem 0}</style>
+<h2>Cadangan dan suara</h2>
+<fieldset><legend>Pengaturan overlay</legend><button id="ek">Ekspor ke file</button><br><label>Impor dari file: <input id="im" type="file" accept=".json"></label><p>GIF, suara, dan pengaturan Dock tidak ikut.</p></fieldset>
+<fieldset><legend>Unggah suara (MP3, maks 1 MB)</legend><input id="su" type="file" accept=".mp3"><p>Setelah berhasil, ketik nama filenya di halaman pengaturan.</p></fieldset>
+<p id="st" role="status"></p><a href="/admin">Ke halaman pengaturan</a>
+<script>
+const $=i=>document.getElementById(i),say=t=>$("st").textContent=t;
+$("ek").onclick=async()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([await(await fetch("/api/cfg")).text()],{type:"application/json"}));a.download="monplay-pengaturan.json";a.click()};
+$("im").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const j=JSON.parse(await f.text());if(!j||!j.ch||!j.lb)throw 0;if(!confirm("Timpa pengaturan sekarang?"))return;const r=await fetch("/api/cfg",{method:"POST",body:JSON.stringify(j)});say(r.ok?"Pengaturan diimpor.":"Gagal mengimpor.")}catch(x){say("File itu bukan pengaturan MONPLAY.")}};
+$("su").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const r=await fetch("/api/suara?nama="+encodeURIComponent(f.name),{method:"POST",body:f});say(await r.text())};
+</script></html>

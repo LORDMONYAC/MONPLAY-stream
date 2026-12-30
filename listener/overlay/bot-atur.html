@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Atur Robot AI</title>
+<style>body{font:16px/1.5 system-ui;background:#170b24;color:#fff;max-width:480px;margin:20px auto;padding:0 14px}input,textarea{font:inherit;box-sizing:border-box}textarea,#url{width:100%}button{font:inherit;padding:8px 16px;margin-right:6px}</style>
+<h2>Robot AI</h2>
+<p><label><input type="checkbox" id="on"> Aktif</label></p>
+<p>Kata kunci: <input id="kw" maxlength="15"></p>
+<p>Jeda antarjawaban (detik): <input type="number" id="jeda" min="8" max="120"></p>
+<p>Maksimal jawaban per hari: <input type="number" id="max" min="1" max="500"></p>
+<p>Info untuk robot (jadwal live, game, cara mabar):<textarea id="info" rows="6" maxlength="800"></textarea></p>
+<p><label><input type="checkbox" id="standby"> Tampilkan robot saat standby</label></p>
+<p>Kata-kata standby (satu per baris, <b>{kata}</b> otomatis diganti kata kunci):<textarea id="sapa" rows="6" maxlength="600"></textarea></p>
+<p><button id="s">Simpan</button><button id="t">Tes robot</button> <span id="st"></span></p>
+<p>Coba pertanyaan tanpa live:<br><input id="tanya" maxlength="150" placeholder="kapan mabar?" style="width:70%"> <button id="coba">Tanya</button></p>
+<p>Alamat overlay untuk OBS (Browser Source):<input id="url" readonly></p>
+<script>
+const $=i=>document.getElementById(i),K=["kw","jeda","max","info","sapa"];$("url").value=location.origin+"/o/bot";
+fetch("/bot/cfg").then(r=>r.json()).then(c=>{$("on").checked=!!c.on;$("standby").checked=!!c.standby;K.forEach(k=>$(k).value=c[k])});
+const post=(u,b)=>fetch(u,{method:"POST",body:JSON.stringify(b)}).then(r=>$("st").textContent=r.ok?"Berhasil":"Gagal");
+$("s").onclick=()=>{const b={on:$("on").checked,standby:$("standby").checked};K.forEach(k=>b[k]=$(k).value);post("/bot/cfg",b)};
+$("coba").onclick=()=>post("/bot/tes",{tanya:$("tanya").value});
+$("t").onclick=()=>post("/bot/tes",{});
+</script>

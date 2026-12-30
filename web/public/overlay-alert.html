@@ -1,0 +1,189 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Alert TikTok</title>
+<style>
+@font-face{font-family:"Lilita One";src:url(/fonts/lilita-one.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Press Start 2P";src:url(/fonts/press-start-2p.woff2) format("woff2");font-display:swap}
+:root{--bg:#0e211e;--tx:#eef3e6;--ac:#ffc93c;--f:1;--gs:260;--ff:"Lilita One",system-ui,"Segoe UI",Arial,sans-serif;--fz:29;--fw:400;--lh:1.2;--is:52}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:transparent;overflow:hidden;font-family:var(--ff)}
+#o{position:fixed;width:max-content;max-width:90vw;left:calc(24px + (100% - 48px) * var(--hx,.5));top:calc(24px + (100% - 48px) * var(--vy,1));translate:calc(var(--hx,.5) * -100%) calc(var(--vy,1) * -100%)} /* --hx dan --vy: 0 = rata kiri/atas, .5 = tengah, 1 = rata kanan/bawah; jarak ke tepi layar 24px seperti sebelumnya */
+/* pemandu posisi (hanya di pratinjau admin): kotak yang bisa diseret + garis tengah layar */
+#gl{position:fixed;inset:0;pointer-events:none;z-index:40;background:linear-gradient(#ffffff80,#ffffff80) center/1px 100% no-repeat,linear-gradient(#ffffff80,#ffffff80) center/100% 1px no-repeat}
+#gd{position:fixed;z-index:50;width:520px;height:110px;max-width:90vw;display:flex;align-items:center;justify-content:center;text-align:center;border:3px dashed #fff;border-radius:14px;background:#ffffff26;color:#fff;font:700 22px/1.25 system-ui,Arial,sans-serif;text-shadow:0 0 5px #000;cursor:grab;touch-action:none;user-select:none}#gd:active{cursor:grabbing}
+/* masuk (.o = keadaan sebelum tampil / keluar gaya lama) dan keluar pilihan (.x) */
+#c{display:flex;flex-direction:column;align-items:center;gap:6px;transition:opacity .35s,transform .35s}
+#c.o{opacity:0}#c[data-a=slide].o{transform:translateX(-40px)}#c[data-a=up].o{transform:translateY(30px)}#c[data-a=pop].o{transform:scale(.6)}
+#c[data-a=bounce]{transition:opacity .2s,transform .5s cubic-bezier(.34,1.56,.64,1)}#c[data-a=bounce].o{transform:scale(.5) translateY(-24px)}#c[data-a=none]{transition:none}
+#c.x{opacity:0;transition:opacity .35s,transform .35s ease-in}
+#c[data-x=slide].x{transform:translateX(60px)}#c[data-x=up].x{transform:translateY(-30px)}#c[data-x=drop].x{transform:translateY(40px)}#c[data-x=shrink].x{transform:scale(.5)}
+#gf{width:calc(var(--gs)*1px);max-width:90vw;height:auto}
+#cd{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:12px 20px;background:var(--bg);color:var(--tx);border:3px solid var(--ac);border-radius:18px}
+#cd img{width:calc(52px*var(--f));height:calc(52px*var(--f));flex:none;object-fit:cover;border-radius:50%;background:rgba(0,0,0,.3)}
+#cd img#gi{width:calc(var(--is)*1px*var(--f));height:calc(var(--is)*1px*var(--f));border-radius:10px;object-fit:contain;background:none}
+#tx{font-size:calc(var(--fz)*1px*var(--f));font-weight:var(--fw);line-height:var(--lh);overflow-wrap:anywhere}
+/* nama, gift, jumlah dibuat menonjol */
+.u{color:var(--ac)}.g{padding:0 .3em;border-radius:.35em;background:rgba(255,255,255,.14)}.n{display:inline-block;font-size:1.3em;color:var(--ac)}
+/* tingkat gift: 1 sedang, 2 besar, 3 legendaris */
+#c[data-t="1"] #cd{box-shadow:0 0 12px 1px var(--ac)}
+#c[data-t="2"] #cd{box-shadow:0 0 20px 3px var(--ac);scale:1.06}
+#c[data-t="3"] #cd{box-shadow:0 0 28px 6px var(--ac);scale:1.12;border-width:4px}
+/* kilau menyapu kartu (sekali saat muncul) */
+#cd::after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);transform:translateX(-150%) skewX(-20deg);opacity:0;pointer-events:none}
+#cd.sh::after{animation:sh .9s ease-out .25s 1}
+/* bar waktu tipis di bawah kartu */
+#tb{position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--ac);transform-origin:left;opacity:.9}
+#tb.go{animation:tb linear forwards}
+/* konfeti (hanya gift legendaris) */
+#cf{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+#cf i{position:absolute;left:0;top:0;width:10px;height:14px;background:var(--cc);opacity:0;animation:cf 1.8s cubic-bezier(.2,.7,.3,1) forwards}
+.wg{animation:wg .6s ease-in-out 3}.pp{animation:pp .45s ease-out}.shk{animation:shk .5s}
+@keyframes sh{from{transform:translateX(-150%) skewX(-20deg);opacity:1}to{transform:translateX(400%) skewX(-20deg);opacity:1}}
+@keyframes tb{to{transform:scaleX(0)}}
+@keyframes cf{0%{opacity:1;transform:translate(0,0) rotate(0)}70%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
+@keyframes wg{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+@keyframes pp{0%{transform:scale(1)}40%{transform:scale(1.7)}100%{transform:scale(1)}}
+@keyframes shk{0%,100%{translate:0 0}20%{translate:-6px 2px}40%{translate:6px -2px}60%{translate:-4px 1px}80%{translate:4px -1px}}
+/* tema pixel: sudut kotak, bayangan keras, gerak patah-patah */
+html[data-th=pixel]{--ps:inset -4px -4px 0 rgba(0,0,0,.35),inset 4px 4px 0 rgba(255,255,255,.14),6px 6px 0 #000}
+html[data-th=pixel] #cd{border-radius:0;border:4px solid var(--ac);box-shadow:var(--ps)}
+html[data-th=pixel] #cd img{border-radius:0;image-rendering:pixelated}
+html[data-th=pixel] #cd img#gi{border-radius:0}
+html[data-th=pixel] .g{border-radius:0}
+html[data-th=pixel] #c[data-a],html[data-th=pixel] #c.x{transition-timing-function:steps(6,end)}
+html[data-th=pixel] #tb.go{animation-timing-function:steps(24,end)}
+html[data-th=pixel] #tb{height:6px}
+html[data-th=pixel] #cf i{width:10px;height:10px}
+html[data-th=pixel] #c[data-t="1"] #cd{box-shadow:0 0 0 4px var(--ac),var(--ps)}
+html[data-th=pixel] #c[data-t="2"] #cd,html[data-th=pixel] #c[data-t="3"] #cd{box-shadow:0 0 0 4px var(--ac),0 0 0 8px #fff,var(--ps)}
+/* tema neon, kaca, komik, emas, minimal (pixel ada di atas). Hiasan memakai :not(.tr) supaya mode transparan tetap polos */
+html[data-th=neon] #cd{background:linear-gradient(135deg,var(--bg),#000 220%);border:2px solid var(--ac);border-radius:14px;box-shadow:0 0 14px var(--ac2),0 0 36px var(--ach),inset 0 0 18px var(--ach)}
+html[data-th=neon] #cd img{border:2px solid var(--ac);box-shadow:0 0 10px var(--ac2)}
+html[data-th=neon] #cd img#gi{border:0;box-shadow:none;filter:drop-shadow(0 0 8px var(--ac))}
+html[data-th=neon]:not(.tr) .u,html[data-th=neon]:not(.tr) .n{text-shadow:0 0 12px var(--ac)}
+html[data-th=neon]:not(.tr) .g{background:transparent;border:1px solid var(--ac2);box-shadow:inset 0 0 8px var(--ach)}
+html[data-th=neon] #tb{box-shadow:0 0 10px var(--ac)}
+html[data-th=neon] #c[data-t="1"] #cd{box-shadow:0 0 18px var(--ac),0 0 44px var(--ac2),inset 0 0 18px var(--ach)}
+html[data-th=neon] #c[data-t="2"] #cd,html[data-th=neon] #c[data-t="3"] #cd{box-shadow:0 0 24px var(--ac),0 0 64px var(--ac),inset 0 0 22px var(--ac2)}
+html[data-th=glass] #cd{isolation:isolate;background:var(--bga);border:1px solid rgba(255,255,255,.32);border-radius:30px;box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.4)}
+html[data-th=glass] #cd::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(255,255,255,.2),transparent 50%);pointer-events:none}
+html.tr #cd::before{display:none}
+html[data-th=glass] #cd img{border:2px solid rgba(255,255,255,.55)}
+html[data-th=glass] #cd img#gi{border:0}
+html[data-th=glass]:not(.tr) .g{background:rgba(255,255,255,.2)}
+html[data-th=glass] #tb{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--ac),#fff)}
+html[data-th=glass] #c[data-t="1"] #cd{box-shadow:0 10px 28px rgba(0,0,0,.35),0 0 18px var(--ac2),inset 0 1px 0 rgba(255,255,255,.4)}
+html[data-th=glass] #c[data-t="2"] #cd,html[data-th=glass] #c[data-t="3"] #cd{box-shadow:0 10px 28px rgba(0,0,0,.35),0 0 30px var(--ac),inset 0 1px 0 rgba(255,255,255,.4)}
+html[data-th=comic] #cd{background:var(--bg);border:4px solid #000;border-radius:16px;box-shadow:6px 6px 0 #000}
+html[data-th=comic] #cd img{border:3px solid #000}
+html[data-th=comic] #cd img#gi{border:0}
+html[data-th=comic]:not(.tr) .u{background:var(--ac);color:var(--ink);border:3px solid #000;border-radius:.45em;padding:0 .3em}
+html[data-th=comic]:not(.tr) .n{background:#ffd23f;color:#111;border:3px solid #000;border-radius:.45em;padding:0 .25em;font-size:1.2em;line-height:1.1}
+html[data-th=comic]:not(.tr) .g{background:#fff;border:2px solid #000}
+html[data-th=comic] #tb{height:6px;background:#000}
+html[data-th=comic].tr #tx{color:#fff}
+html[data-th=comic] #c[data-t="1"] #cd{box-shadow:0 0 0 4px var(--ac),6px 6px 0 4px #000}
+html[data-th=comic] #c[data-t="2"] #cd,html[data-th=comic] #c[data-t="3"] #cd{box-shadow:0 0 0 5px var(--ac),0 0 0 9px #000,10px 10px 0 9px #000}
+html[data-th=luxe] #cd{border:3px solid transparent;border-radius:14px;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(135deg,#fff3b0,var(--ac) 35%,#8a6508 62%,#ffe27a) border-box;background-origin:border-box;box-shadow:0 8px 22px rgba(0,0,0,.5)}
+html[data-th=luxe] #cd img{border:2px solid var(--ac)}
+html[data-th=luxe] #cd img#gi{border:0}
+html[data-th=luxe]:not(.tr) .g{background:rgba(255,255,255,.1);border:1px solid var(--ac2)}
+html[data-th=luxe] #tb{background:linear-gradient(90deg,#8a6508,var(--ac),#fff3b0)}
+html[data-th=luxe] #c[data-t="1"] #cd{box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 20px var(--ac2)}
+html[data-th=luxe] #c[data-t="2"] #cd,html[data-th=luxe] #c[data-t="3"] #cd{box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 34px var(--ac)}
+html[data-th=minimal] #cd{background:var(--bg);border:1px solid rgba(255,255,255,.14);border-left:5px solid var(--ac);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.35);padding:10px 20px}
+html[data-th=minimal] #cd::after{display:none}
+html[data-th=minimal]:not(.tr) .g{background:none;padding:0;box-shadow:inset 0 -.14em 0 var(--ac2)}
+html[data-th=minimal] .n{font-size:1.12em}
+html[data-th=minimal] #tb{height:3px}
+html[data-th=minimal] #c[data-t="1"] #cd{box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 1px var(--ac2)}
+html[data-th=minimal] #c[data-t="2"] #cd,html[data-th=minimal] #c[data-t="3"] #cd{box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 2px var(--ac)}
+/* latar transparan: teks diberi garis tepi hitam agar tetap terbaca di atas video */
+html.tr #c #cd{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+.tr #cd::after,.tr #tb{display:none}.tr .g{background:none;padding:0}
+.tr #tx{text-shadow:0 2px 6px rgba(0,0,0,.7);-webkit-text-stroke:6px #000;paint-order:stroke fill}
+@supports not (paint-order:stroke){.tr #tx{text-shadow:2px 0 #000,-2px 0 #000,0 2px #000,0 -2px #000}}
+/* keterbacaan di layar HP */
+#tx{text-wrap:balance;text-shadow:0 2px 3px rgba(0,0,0,.65)}
+.u{display:inline-block;max-width:13em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+</style></head><body>
+<div id="o"><div id="c" class="o" data-a="pop" data-t="0"><img id="gf" alt="" hidden><div id="cd"><img id="av" alt="" hidden><span id="tx"></span><img id="gi" alt="" hidden><i id="tb" hidden></i></div></div><div id="cf"></div></div>
+<div id="gl" hidden></div><div id="gd" hidden tabindex="0" role="slider" aria-label="Posisi alert: seret atau pakai tombol panah"></div>
+<script>
+// OBS Browser Source -> /overlay-alert  (pengaturan di /admin)
+const $=i=>document.getElementById(i),o=$("o"),c=$("c"),cd=$("cd"),gf=$("gf"),av=$("av"),tx=$("tx"),gi=$("gi"),tb=$("tb"),cf=$("cf");
+const PV=location.search.includes("preview=1"),okImg=u=>typeof u==="string"&&(u.startsWith("https://")||(PV&&u.startsWith("data:image/"))); // PV = pratinjau di /admin: tidak tersambung ke server, pesan datang dari halaman admin
+const TH=/^(pixel|neon|glass|comic|luxe|minimal)$/,lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
+const THF={pixel:"pixel",glass:"sys",minimal:"sys",luxe:"serif"}; // font otomatis per tema
+let cfg=null,q=[],busy=0,showing=null,tm=[],cft=0,ws,bo=3000;
+const PR={gift:0,heartme:1,follow:2,share:3,like:4}; // makin kecil makin diutamakan
+const PXY={tl:[0,0],tc:[50,0],tr:[100,0],bl:[0,100],bc:[50,100],br:[100,100]};let HX=50,VY=100,drag=0; // posisi: persen layar (preset lama dipetakan ke angka yang sama)
+const IS=[52,68,88,108]; // ukuran gambar gift per tingkat
+const FT={lilita:{f:'"Lilita One"',w:400,z:29,l:1.2},pixel:{f:'"Press Start 2P"',w:400,z:15,l:1.7},sys:{f:"",w:800,z:26,l:1.2},serif:{f:'Georgia,"Times New Roman",serif',w:700,z:27,l:1.2}},FB='system-ui,"Segoe UI",Arial,sans-serif';
+const hex=x=>/^#[0-9a-f]{6}$/i.test(x);
+// jalankan animasi CSS sekali; nama kelas = nama keyframes
+const once=(el,cls)=>{el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);const f=ev=>{if(ev.animationName!==cls)return;el.classList.remove(cls);el.removeEventListener("animationend",f)};el.addEventListener("animationend",f)};
+const same=(a,b)=>a.k===b.k&&a.u===b.u&&(a.g||"")===(b.g||"");
+function push(m){m._t=Date.now();
+ if(m.k==="like"){const i=q.findIndex(x=>x.k==="like");if(i>=0){q[i].n=(+q[i].n||0)+(+m.n||0);q[i].u=m.u;return}} // like yang masih antre digabung
+ if(m.k==="heartme"||(m.k==="gift"&&cfg.combo)){ // combo: orang dan gift yang sama digabung (sedang tampil: angkanya naik; masih antre: jumlahnya ditambah)
+  if(cfg.combo&&showing&&same(showing.e,m)){combo(m);return}
+  const i=q.findIndex(x=>same(x,m));if(i>=0){q[i].n=(+q[i].n||0)+(+m.n||0);q[i].c=(+q[i].c||0)+(+m.c||0);return}}
+ const p=PR[m.k]??5;let i=q.length;while(i>0&&(PR[q[i-1].k]??5)>p)i--;q.splice(i,0,m);
+ while(q.length>30)q.pop()} // antrian penuh: buang yang paling tidak penting (paling belakang)
+function paint(){const r=document.documentElement.style,H=document.documentElement;H.classList.toggle("tr",!!cfg.tr);H.dataset.th=TH.test(cfg.th)?cfg.th:"default";
+ ["bg","tx","ac"].forEach(k=>hex(cfg[k])&&r.setProperty("--"+k,cfg[k]));{const ac=hex(cfg.ac)?cfg.ac:"#ffc93c",bg=hex(cfg.bg)?cfg.bg:"#0e211e";r.setProperty("--ac2",ac+"99");r.setProperty("--ach",ac+"33");r.setProperty("--bga",bg+"cc");r.setProperty("--ink",lum(ac)>.55?"#111":"#fff")}
+ r.setProperty("--f",(Number(cfg.fs)||100)/100);r.setProperty("--gs",Number(cfg.gs)||260);
+ let ft=cfg.ft;if(!FT[ft])ft=THF[cfg.th]||"lilita";const F=FT[ft];
+ r.setProperty("--ff",(F.f?F.f+",":"")+FB);r.setProperty("--fw",F.w);r.setProperty("--fz",F.z);r.setProperty("--lh",F.l);
+ if(F.f&&document.fonts)document.fonts.load("20px "+F.f).catch(()=>{}); // muat font lebih awal supaya alert pertama tidak berkedip
+ if(!drag){const p=PXY[cfg.pos]||PXY.bc,ok=v=>v!==null&&v!==""&&Number.isFinite(+v),cl=v=>Math.max(0,Math.min(100,+v));HX=ok(cfg.hx)?cl(cfg.hx):p[0];VY=ok(cfg.vy)?cl(cfg.vy):p[1];r.setProperty("--hx",HX/100);r.setProperty("--vy",VY/100);gpos()}}
+const img=(e,u)=>{if(okImg(u)){e.src=u;e.hidden=false}else e.hidden=true};
+const gu=g=>{g=String(g||"");return g.startsWith("https://")||/^\/up\/[\w.-]+$/.test(g)?g:g?"/gif/"+g.replace(/[^\w.-]/g,""):""};
+function snd(f,v){if(!f)return;const a=new Audio(f.startsWith("https://")?f:"/media/"+f.replace(/[^\w.-]/g,""));a.volume=Math.max(0,Math.min(1,Number(v)||0));a.play().catch(()=>{})}
+const RK=["tpl","gif","snd","anim","dur"];
+function rule(e){if(e.k!=="gift")return null;const g=String(e.g||"").trim().toLowerCase();return(Array.isArray(cfg.rules)?cfg.rules:[]).find(r=>r&&r.on&&String(r.g||"").trim().toLowerCase()===g)||null}
+function tierOf(e){if(e.k!=="gift")return 0;const n=+e.c||0,t=cfg.tiers||{};return t.leg>0&&n>=t.leg?3:cfg.big>0&&n>=cfg.big?2:t.mid>0&&n>=t.mid?1:0}
+// isi teks dari templat: nama, gift, dan jumlah dibuat span supaya bisa diberi gaya sendiri (aman: lewat textContent)
+function fill(e,s){tx.replaceChildren();String(s.tpl||"").split(/\{(\w+)\}/).forEach((p,i)=>{if(i%2===0){if(p)tx.append(p);return}
+  const sp=document.createElement("span");sp.textContent=e[p]??"";if(p==="u")sp.className="u";else if(p==="g")sp.className="g";else if(p==="n"||p==="c")sp.className="n";tx.append(sp)});cd.hidden=!tx.textContent.trim()}
+const pop=()=>tx.querySelectorAll(".n").forEach(el=>once(el,"pp"));
+function confetti(){if(!cfg.conf)return;clearTimeout(cft);cf.replaceChildren();const ac=hex(cfg.ac)?cfg.ac:"#ffc93c",cl=[ac,"#ffffff","#ff6b9d","#6bd6ff","#b6ff6b"];
+ for(let i=0;i<22;i++){const p=document.createElement("i"),a=Math.random()*Math.PI*2,r=140+Math.random()*180;
+  p.style.cssText="--cc:"+cl[i%5]+";--dx:"+Math.round(Math.cos(a)*r)+"px;--dy:"+Math.round(Math.sin(a)*r*.7+60)+"px;--r:"+Math.round(Math.random()*720-360)+"deg;animation-delay:"+(Math.random()*.12).toFixed(2)+"s";cf.append(p)}
+ cft=setTimeout(()=>cf.replaceChildren(),2400)}
+function tierFx(t){c.dataset.t=t;c.style.setProperty("--is",IS[t]);if(t>=2)once(gi,"wg");if(t===3){once(cd,"shk");confetti()}}
+const clr=()=>{tm.forEach(clearTimeout);tm=[]};
+function bar(ms){if(!cfg.bar){tb.hidden=true;return}tb.hidden=false;tb.classList.remove("go");void tb.offsetWidth;tb.style.animationDuration=ms+"ms";tb.classList.add("go")}
+function arm(ms){clr();bar(ms);tm.push(setTimeout(hide,ms))}
+function hide(){showing=null;const x=cfg.out;
+ if(/^(fade|slide|up|drop|shrink)$/.test(x)){c.dataset.x=x;c.classList.add("x")}else c.classList.add("o"); // "auto" = kebalikan animasi masuk (seperti sebelumnya)
+ tm.push(setTimeout(()=>gf.removeAttribute("src"),400));tm.push(setTimeout(()=>{busy=0;next()},500))}
+function combo(m){const sh=showing,e=sh.e;e.n=(+e.n||0)+(+m.n||0);e.c=(+e.c||0)+(+m.c||0);fill(e,sh.s);pop();
+ const t=tierOf(e);if(t>sh.tier){sh.tier=t;tierFx(t)} // combo besar naik tingkat
+ arm(Math.min(sh.d,Math.max(1500,25000-(Date.now()-sh.t0))))} // waktu tampil diperpanjang (maks 25 detik)
+function next(){if(busy||!q.length||!cfg)return;const e=q.shift();if(e.k==="like"&&Date.now()-e._t>30000)return next();
+ const t=cfg.tiers||{},n=+e.c||0,big=e.k==="gift"&&cfg.k.big&&cfg.k.big.on&&((cfg.big>0&&n>=cfg.big)||(t.leg>0&&n>=t.leg)),k=big?"big":e.k;let s=cfg.k[k];const rl=rule(e);
+ if(s&&rl){s={...s};RK.forEach(f=>{if(rl[f]!==undefined&&rl[f]!==null&&rl[f]!=="")s[f]=rl[f]})} // aturan gift khusus menimpa: teks, GIF, suara, animasi, lama (kosong = ikut Gift umum)
+ if(!s||!s.on)return next();busy=1;const tier=tierOf(e),d=Math.max(1,Number(s.dur)||4)*1000*(tier===3?1.3:1);
+ showing={e,s,tier,d,t0:Date.now()};fill(e,s);img(av,s.img?e.a:0);img(gi,s.img&&e.k==="gift"?e.gi:0);
+ const g=gu(s.gif);gf.removeAttribute("src");if(g){void gf.offsetWidth;gf.src=g;gf.hidden=false}else gf.hidden=true;
+ c.style.transition="none";c.className="o";c.dataset.a=s.anim;c.dataset.t=tier;c.style.setProperty("--is",IS[tier]);void c.offsetWidth;c.style.transition="";c.classList.remove("o");
+ if(cfg.shine)once(cd,"sh");tierFx(tier);pop();snd(s.snd,cfg.vol);arm(d)}
+// ---- pemandu posisi (hanya di pratinjau admin): kotak putus-putus yang bisa diseret; angkanya dikirim balik ke halaman admin ----
+const gd=$("gd"),gl=$("gl");let gOn=0,gRaf=0;
+function gpos(){if(!gOn)return;const W=innerWidth,H=innerHeight,w=gd.offsetWidth,h=gd.offsetHeight;gd.style.left=(24+(W-48-w)*HX/100)+"px";gd.style.top=(24+(H-48-h)*VY/100)+"px"}
+function gsend(){if(gRaf)return;gRaf=requestAnimationFrame(()=>{gRaf=0;parent.postMessage({t:"pos",hx:HX,vy:VY},location.origin)})}
+function gset(x,y,snap){const sn=v=>snap&&Math.abs(v-50)<1.5?50:v,rd=v=>Math.round(Math.max(0,Math.min(100,v))*2)/2;HX=sn(rd(x));VY=sn(rd(y));document.documentElement.style.setProperty("--hx",HX/100);document.documentElement.style.setProperty("--vy",VY/100);gpos();gsend()}
+function guide(on){gOn=on?1:0;gd.hidden=gl.hidden=!gOn;if(gOn){gd.textContent="Seret untuk memindahkan alert";gpos()}}
+if(PV){let ox=0,oy=0;
+ gd.addEventListener("pointerdown",e=>{drag=1;gd.setPointerCapture(e.pointerId);const r=gd.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top;e.preventDefault()});
+ gd.addEventListener("pointermove",e=>{if(!drag)return;const W=innerWidth,H=innerHeight,w=gd.offsetWidth,h=gd.offsetHeight;gset((e.clientX-ox-24)/Math.max(1,W-48-w)*100,(e.clientY-oy-24)/Math.max(1,H-48-h)*100,1)});
+ const end=()=>{drag=0};gd.addEventListener("pointerup",end);gd.addEventListener("pointercancel",end);
+ gd.addEventListener("keydown",e=>{const d=e.shiftKey?5:.5,m={ArrowLeft:[-d,0],ArrowRight:[d,0],ArrowUp:[0,-d],ArrowDown:[0,d]}[e.key];if(!m)return;e.preventDefault();gset(HX+m[0],VY+m[1],0)});
+ addEventListener("resize",gpos)}
+function conn(){ws=PV?{readyState:3}:new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws?role=sub");
+ ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
+  if(m.t==="cfg"&&m.cfg){cfg=m.cfg;paint()}else if(PV&&m.t==="guide")guide(m.on);else if(m.t==="ev"&&cfg&&cfg.k[m.k]){push(m);next()}};
+ ws.onopen=()=>{bo=3000};ws.onclose=()=>{setTimeout(conn,bo);bo=Math.min(bo*2,30000)}}
+if(PV)addEventListener("message",ev=>{if(ev.origin===location.origin&&ev.source===parent&&ws&&ws.onmessage)ws.onmessage({data:JSON.stringify(ev.data)})});
+setInterval(()=>{try{ws.readyState===1&&ws.send("ping")}catch(e){}},40000);conn();
+</script></body></html>

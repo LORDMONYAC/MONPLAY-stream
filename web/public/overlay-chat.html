@@ -1,0 +1,94 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Chat TikTok</title>
+<style>
+@font-face{font-family:"Lilita One";src:url(/fonts/lilita-one.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Press Start 2P";src:url(/fonts/press-start-2p.woff2) format("woff2");font-display:swap}
+:root{--bg:#0e211e;--tx:#eef3e6;--ac:#ffc93c;--f:1;--w:560px;--g:18px}
+html,body{margin:0;background:transparent;overflow:hidden;font-family:system-ui,"Segoe UI",Arial,sans-serif}
+#l{position:fixed;width:var(--w);max-width:96vw;display:flex;flex-direction:column;gap:var(--g)}
+#ms{display:flex;flex-direction:column;gap:var(--g)}#pn:empty{display:none}
+.p-bl{left:24px;bottom:24px}.p-br{right:24px;bottom:24px}.p-tl{left:24px;top:24px}.p-tr{right:24px;top:24px}
+.m{display:flex;gap:14px;align-items:center;padding:14px 20px;background:var(--bg);color:var(--tx);border-left:6px solid var(--ac);border-radius:14px;overflow-wrap:anywhere;animation:in .25s ease-out;transition:opacity .5s}
+.m img{width:calc(56px*var(--f));height:calc(56px*var(--f));border-radius:50%;flex:none;background:rgba(0,0,0,.3)}
+.m div{min-width:0}
+.m b{display:block;color:var(--ac);font-size:calc(24px*var(--f));line-height:1.2;margin-bottom:2px}
+.m span{display:block;font-size:calc(34px*var(--f));font-weight:600;line-height:1.3}
+.lv{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-style:normal;font-weight:700;font-size:calc(16px*var(--f));line-height:1.2;vertical-align:2px;text-shadow:none;-webkit-text-stroke:0}
+.lv.gl{background:#ffc93c;color:#1b1500}.lv.fl{background:#f472b6;color:#2a0818}.lv.md{background:#34d399;color:#04140d}.lv.yt{background:#e62117;color:#fff}
+/* sorotan (moderator, VIP, gifter tinggi, superfan): warna dari /admin lewat --hc dan --hb */
+.m.hl{border-left-color:var(--hc);background-image:linear-gradient(var(--hb),var(--hb))}.m.hl b{color:var(--hc)}
+/* pin: kartu tetap di atas daftar chat sampai dilepas */
+.m.pin{border-left-width:10px;border-left-color:var(--hc,var(--ac));box-shadow:0 0 0 3px rgba(255,255,255,.4)}
+/* latar transparan: teks diberi garis tepi hitam */
+.tr .m{background:transparent;border-left-color:transparent}.tr .m.hl{background-image:none}.tr .m.pin{box-shadow:none}
+.tr .m b,.tr .m span{text-shadow:0 2px 6px rgba(0,0,0,.7);-webkit-text-stroke:6px #000;paint-order:stroke fill}
+@supports not (paint-order:stroke){.tr .m b,.tr .m span{text-shadow:2px 0 #000,-2px 0 #000,0 2px #000,0 -2px #000}}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){.m{animation:none}}
+/* ===== tema (klasik = gaya dasar di atas). Hiasan memakai :not(.tr) supaya mode transparan tetap polos ===== */
+html[data-th]:not(.tr) .m.pin{outline:3px solid rgba(255,255,255,.45);outline-offset:3px}
+html[data-th=pixel]{--ps:inset -4px -4px 0 rgba(0,0,0,.35),inset 4px 4px 0 rgba(255,255,255,.14),6px 6px 0 #000}
+html[data-th=pixel] .m{font-family:"Press Start 2P",ui-monospace,monospace}
+html[data-th=pixel]:not(.tr) .m{border-radius:0;border:4px solid var(--ac);box-shadow:var(--ps)}
+html[data-th=pixel]:not(.tr) .m.hl{border-color:var(--hc)}
+html[data-th=pixel] .m img{border-radius:0;image-rendering:pixelated}
+html[data-th=pixel] .m b{font-size:calc(13px*var(--f));line-height:1.5;margin-bottom:6px}
+html[data-th=pixel] .m span{font-size:calc(16px*var(--f));font-weight:400;line-height:1.55}
+html[data-th=pixel] .lv{border-radius:0;font-size:calc(10px*var(--f));font-weight:400}
+html[data-th=neon]:not(.tr) .m{background:linear-gradient(120deg,var(--bg),#000 250%);border:2px solid var(--ac2);border-left:6px solid var(--ac);border-radius:14px;box-shadow:0 0 12px var(--ach),inset 0 0 14px var(--ach)}
+html[data-th=neon]:not(.tr) .m.hl{background:linear-gradient(var(--hb),var(--hb)),linear-gradient(120deg,var(--bg),#000 250%);border-color:var(--hc);box-shadow:0 0 16px var(--hb),inset 0 0 14px var(--hb)}
+html[data-th=neon]:not(.tr) .m b{text-shadow:0 0 8px var(--ac)}
+html[data-th=neon]:not(.tr) .m.hl b{text-shadow:0 0 8px var(--hc)}
+html[data-th=neon] .m img{border:2px solid var(--ac);box-shadow:0 0 10px var(--ac2)}
+html[data-th=glass]:not(.tr) .m{background-color:var(--bga);border:1px solid rgba(255,255,255,.3);border-radius:24px;box-shadow:0 8px 24px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.35)}
+html[data-th=glass]:not(.tr) .m.hl{border-color:var(--hc)}
+html[data-th=glass] .m img{border:2px solid rgba(255,255,255,.5)}
+html[data-th=comic] .m{font-family:"Lilita One",system-ui,"Segoe UI",Arial,sans-serif}
+html[data-th=comic] .m span{font-weight:400}
+html[data-th=comic]:not(.tr) .m{background-color:var(--bg);color:var(--tx);border:4px solid #000;border-left:12px solid var(--ac);border-radius:16px;box-shadow:5px 5px 0 #000}
+html[data-th=comic]:not(.tr) .m.hl{border-left-color:var(--hc)}
+html[data-th=comic]:not(.tr) .m b{width:fit-content;max-width:100%;background:var(--ac);color:var(--ink);border:3px solid #000;border-radius:.5em;padding:0 .45em;margin-bottom:6px;font-weight:400}
+html[data-th=comic]:not(.tr) .m.hl b{background:var(--hc);color:#111}
+html[data-th=comic] .m img{border:3px solid #000}
+html[data-th=comic].tr .m{color:#fff}
+html[data-th=luxe] .m b{font-family:Georgia,"Times New Roman",serif;letter-spacing:.02em}
+html[data-th=luxe]:not(.tr) .m{border:3px solid transparent;border-radius:14px;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(135deg,#fff3b0,var(--ac) 35%,#8a6508 62%,#ffe27a) border-box;background-origin:border-box;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+html[data-th=luxe]:not(.tr) .m.hl{background:linear-gradient(var(--hb),var(--hb)) padding-box,linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(135deg,#fff3b0,var(--hc) 40%,#8a6508 65%,#ffe27a) border-box;background-origin:border-box}
+html[data-th=luxe] .m img{border:2px solid var(--ac)}
+html[data-th=minimal]:not(.tr) .m{background-color:var(--bg);border:1px solid rgba(255,255,255,.1);border-left:4px solid var(--ac);border-radius:8px;padding:10px 16px}
+html[data-th=minimal]:not(.tr) .m.hl{border-left-color:var(--hc)}
+html[data-th=minimal] .m b{font-size:calc(20px*var(--f))}
+html[data-th=minimal] .m span{font-weight:500}
+</style></head><body><div id="l" class="p-bl"><div id="pn"></div><div id="ms"></div></div>
+<script>
+// OBS Browser Source -> /overlay-chat  (pengaturan di /admin)
+const l=document.getElementById("l"),ms=document.getElementById("ms"),pn=document.getElementById("pn");const PV=location.search.includes("preview=1"),okImg=u=>typeof u==="string"&&(u.startsWith("https://")||(PV&&u.startsWith("data:image/"))); // PV = pratinjau di /admin: tidak tersambung ke server, pesan datang dari halaman admin
+const TH=/^(pixel|neon|glass|comic|luxe|minimal)$/,lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
+let cfg=null,ws,bo=3000,curPin=null;
+const hex=x=>/^#[0-9a-f]{6}$/i.test(x),TI={mod:"cm",vip:"cv",gift:"cg",fan:"cf"};
+function paint(){const c=cfg.ch,r=document.documentElement.style;document.documentElement.classList.toggle("tr",!!c.tr);{const ac=hex(c.ac)?c.ac:"#ffc93c",bg=hex(c.bg)?c.bg:"#0e211e";document.documentElement.dataset.th=TH.test(c.th)?c.th:"default";r.setProperty("--ach",ac+"33");r.setProperty("--ac2",ac+"99");r.setProperty("--bga",bg+"cc");r.setProperty("--ink",lum(ac)>.55?"#111":"#fff")}["bg","tx","ac"].forEach(k=>hex(c[k])&&r.setProperty("--"+k,c[k]));r.setProperty("--f",(+c.fs||100)/100);r.setProperty("--w",(+c.w||560)+"px");r.setProperty("--g",(c.gap===0?0:+c.gap||18)+"px");l.className=/^(bl|br|tl|tr)$/.test(c.pos)?"p-"+c.pos:"p-bl";drawPin()}
+const pill=(v,k,p,t)=>{v=Math.floor(+v);if(!(v>0))return null;const x=document.createElement("em");x.className="lv "+k;x.textContent=p+Math.min(v,999);x.title=t;return x};
+// filter komentar: kata terlarang, username diblokir, link (diatur di /admin). Dock di laptop tetap menampilkan semuanya.
+const LEET={"0":"o","1":"i","3":"e","4":"a","5":"s","@":"a","$":"s"},norm=t=>String(t||"").toLowerCase().replace(/[01345@$]/g,x=>LEET[x]),list=t=>String(t||"").split(/[\n,]+/).map(x=>x.trim().toLowerCase()).filter(Boolean),LINK=/(https?:\/\/|www\.|\b[a-z0-9-]{2,}\.(com|net|org|id|co|io|me|ly|xyz|link|gg|tv|app|site|shop|top|cc)\b)/i;
+function blocked(e,c){const u=String(e.u||"").trim().toLowerCase();if(u&&list(c.users).includes(u))return true;
+ const t=norm((e.u||"")+" "+(e.m||""));if(list(c.words).some(w=>w&&t.includes(norm(w))))return true;
+ return c.nolink!==0&&LINK.test(String(e.m||""))}
+// satu kartu komentar (dipakai untuk chat biasa dan pin)
+function card(e,c,isPin){const hl=c.hl||{},col=hl.on!==0&&TI[e.h]&&hex(hl[TI[e.h]])?hl[TI[e.h]]:"",m=document.createElement("div");m.className="m"+(isPin?" pin":"");
+ if(col){m.classList.add("hl");m.style.setProperty("--hc",col);m.style.setProperty("--hb",col+"40")}
+ if(c.av&&okImg(e.a)){const i=new Image();i.alt="";i.decoding="async";i.src=e.a;m.append(i)}
+ const t=document.createElement("div"),b=document.createElement("b"),s=document.createElement("span");b.textContent=(isPin?"\uD83D\uDCCC ":"")+(e.u||"");s.textContent=e.m||"";
+ if(c.lv!==0){if(+e.md){const x=document.createElement("em");x.className="lv md";x.textContent="MOD";if(hex(hl.cm))x.style.background=hl.cm;b.append(x)}
+  if(e.p==="yt"){const y=document.createElement("em");y.className="lv yt";y.textContent="YT";y.title="YouTube";b.append(y);if(+e.fl>0){const mm=document.createElement("em");mm.className="lv fl";mm.textContent="MEMBER";mm.title="Member kanal";b.append(mm)}}
+  else [pill(e.gl,"gl","Lv ","Level gifter"),pill(e.fl,"fl","\u2665 ","Level fan club")].forEach(x=>x&&b.append(x))}
+ t.append(b,s);m.append(t);return m}
+function add(e){const c=cfg.ch;if(blocked(e,c))return;const m=card(e,c,false);ms.append(m);
+ while(ms.children.length>(+c.n||5))ms.firstChild.remove();
+ if(+c.life>0)setTimeout(()=>{m.style.opacity=0;setTimeout(()=>m.remove(),500)},c.life*1000)}
+function drawPin(){pn.replaceChildren();if(curPin&&cfg&&cfg.ch.pin!==0&&curPin.m)pn.append(card(curPin,cfg.ch,true))}
+function conn(){ws=PV?{readyState:3}:new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws?role=sub");
+ ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
+  if(m.t==="cfg"&&m.cfg){cfg=m.cfg;paint()}else if(m.t==="ev"&&m.k==="chat"&&cfg)add(m);else if(m.t==="pin"){curPin=m.pin||null;drawPin()}};
+ ws.onopen=()=>{bo=3000};ws.onclose=()=>{setTimeout(conn,bo);bo=Math.min(bo*2,30000)}}
+if(PV)addEventListener("message",ev=>{if(ev.origin===location.origin&&ev.source===parent&&ws&&ws.onmessage)ws.onmessage({data:JSON.stringify(ev.data)})});
+setInterval(()=>{try{ws.readyState===1&&ws.send("ping")}catch(e){}},40000);conn();
+</script></body></html>

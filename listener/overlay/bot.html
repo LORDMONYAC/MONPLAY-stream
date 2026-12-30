@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><title>Robot AI</title>
+<style>
+body{margin:0;font:600 20px/1.35 system-ui,sans-serif;color:#fff;overflow:hidden}
+#w{position:fixed;left:8px;bottom:8px;display:flex;align-items:flex-end;gap:6px}#w[hidden]{display:none}
+#c{width:250px;height:250px;flex:none;animation:b 2.8s ease-in-out infinite}
+@keyframes b{50%{transform:translateY(-8px)}}
+#t{background:#170b24;border:3px solid #ff3b6b;box-shadow:0 0 16px #b13cff;border-radius:22px 22px 22px 4px;padding:14px 18px;max-width:380px;margin-bottom:70px;overflow-wrap:anywhere}
+#q{color:#ff8fb8;font-size:16px;margin-bottom:6px}#q:empty{display:none}
+</style>
+<div id="w" hidden><img id="c" src="/bot/img/diam" alt=""><div id="t"><div id="q"></div><div id="a"></div></div></div>
+<script>
+const $=i=>document.getElementById(i),post=b=>fetch("/sapi",{method:"POST",body:JSON.stringify(b)});
+["merem","bicara","bicara-merem"].forEach(n=>new Image().src="/bot/img/"+n);
+let voice="",timer,au,cfg={},sibuk=false,bicara=false,buka=false,merem=false,urut=0;
+const gambar=()=>$("c").src="/bot/img/"+(bicara&&buka?(merem?"bicara-merem":"bicara"):(merem?"merem":"diam"));
+setInterval(()=>{if(bicara){buka=!buka;gambar()}},180);
+const kedip=()=>setTimeout(()=>{merem=true;gambar();setTimeout(()=>{merem=false;gambar();kedip()},180)},2500+Math.random()*3500);kedip();
+function standby(){
+ if(sibuk)return;const L=String(cfg.sapa||"").split("\n").filter(x=>x.trim());
+ $("w").hidden=!(cfg.on&&cfg.standby);$("t").hidden=!L.length;$("q").textContent="";
+ if(L.length)$("a").textContent=L[urut++%L.length].split("{kata}").join(cfg.kw)}
+setInterval(standby,9000);
+function selesai(ms){clearTimeout(timer);timer=setTimeout(()=>{sibuk=false;bicara=false;gambar();standby()},ms)}
+post({list:1}).then(r=>r.json()).then(l=>{const v=l.find(v=>/indonesia|andika|gadis|^id/i.test((v.name||"")+" "+(v.lang||"")));if(v)voice=v.name}).catch(()=>{});
+new EventSource("/bot/events").onmessage=async e=>{
+ const j=JSON.parse(e.data);
+ if(j.cfg){cfg=j.cfg;urut=0;standby();return}
+ sibuk=true;bicara=false;if(au)au.pause();$("w").hidden=false;$("t").hidden=false;
+ $("q").textContent=j.nama+": "+j.tanya;$("a").textContent=j.jawab;selesai(15000);
+ try{const r=await post({voice,text:j.jawab,rate:1});if(!r.ok)return;
+  au=new Audio(URL.createObjectURL(await r.blob()));au.preservesPitch=false;au.playbackRate=1.18;
+  au.onplay=()=>{clearTimeout(timer);bicara=true};au.onended=()=>{bicara=false;gambar();selesai(3000)};await au.play()}catch(x){bicara=false;selesai(12000)}
+};
+</script>

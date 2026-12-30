@@ -1,0 +1,95 @@
+<!doctype html><html lang="id"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>Live Manager</title>
+<style>
+:root{color-scheme:dark;--bg:#14121f;--card:#221f33;--tx:#f4f2fb;--dim:#a29dba;--hot:#fe2c55;--ok:#25e0d0}
+*{box-sizing:border-box;margin:0;font:15px/1.4 system-ui,sans-serif}
+html{-webkit-text-size-adjust:100%}
+html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(--tx)}
+body{height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+[hidden]{display:none!important}
+button,input{background:var(--card);color:var(--tx);border:0;border-radius:10px;padding:10px 14px;min-height:44px}
+input{font-size:16px}
+.hot{background:var(--hot);font-weight:700}
+header{padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.row{display:flex;gap:8px;align-items:center}.row>input{flex:1;min-width:0;width:0}
+#st{flex:1;color:var(--dim)}#st.live{color:var(--ok);font-weight:700}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;color:var(--dim)}
+.nums b{display:block;color:var(--tx);font-size:19px;font-weight:700}
+nav{display:flex;gap:4px;padding:0 12px}nav button{flex:1;background:none;color:var(--dim)}nav .on{color:var(--tx);background:var(--card)}
+#pin,#join{padding:6px 12px;color:var(--dim)}#pin{background:var(--card);color:var(--ok)}
+ul{flex:1;overflow-y:auto;list-style:none;padding:6px 12px}
+li{padding:7px 0;overflow-wrap:anywhere}li b{color:var(--dim);font-weight:600}li.gift{color:#ffd45e}li.note{color:var(--ok)}
+#login{margin:auto;display:grid;gap:12px;width:min(300px,90%);text-align:center}
+#app{width:100%;min-width:0;display:flex;flex-direction:column;height:100%;min-height:0}
+dialog{margin:auto auto 0;width:100%;max-width:100%;background:var(--card);color:var(--tx);border:0;border-radius:16px 16px 0 0;padding:16px}
+dialog div{display:grid;gap:8px;margin-top:10px}dialog button{background:var(--bg)}
+</style>
+<div id="login"><p>Masukkan 6 angka PIN yang tampil di jendela hitam laptop.</p><input id="code" inputmode="numeric" maxlength="6" placeholder="PIN"><button class="hot" id="go">Masuk</button><p id="err"></p></div>
+<div id="app" hidden>
+<header>
+ <div class="row"><span id="st">Belum live</span><button id="live" class="hot">Mulai</button></div>
+ <div class="row" id="form"><input id="un" placeholder="Username TikTok" autocapitalize="off"><input id="yt" placeholder="Link YouTube" autocapitalize="off"></div>
+ <div class="nums"><div><b id="viewer">0</b>penonton</div><div><b id="like">0</b>like</div><div><b id="coin">0</b>koin</div><div><b id="follow">0</b>follow</div></div>
+</header>
+<nav><button data-f="all" class="on">Semua</button><button data-f="chat">Komentar</button><button data-f="gift">Gift</button><button data-f="mute">Dibisukan</button></nav>
+<button id="pin" hidden></button><ul id="list"></ul><div id="join"></div>
+</div>
+<dialog id="act"><b id="who"></b><div id="btns"></div></dialog>
+<script>
+const $=i=>document.getElementById(i),LIVE=["live","connecting","retry"];
+const ST={live:"Sedang live",connecting:"Menyambung…",retry:"Terputus, mencoba lagi…",stopped:"Belum live"};
+let ws,code="",ev=[],mutes=[],vips=new Set(),tab="all",status="stopped",yts="",ok=false;
+try{code=localStorage.getItem("pin")||""}catch(e){}
+const send=o=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))};
+function connect(){
+ ws=new WebSocket("ws://"+location.host);
+ ws.onopen=()=>send({pin:code});
+ ws.onmessage=m=>on(JSON.parse(m.data));
+ ws.onclose=e=>{
+  if(e.code===4001||e.code===4002){code="";$("app").hidden=true;$("login").hidden=false;$("err").textContent=e.code===4001?"PIN salah. Cek jendela hitam di laptop.":"Terlalu sering salah. Tunggu 1 menit.";return}
+  if(ok)$("st").textContent="Laptop terputus, menyambung lagi…";else $("err").textContent="Belum tersambung ke laptop.";
+  setTimeout(connect,3000)};
+}
+function on(j){
+ if(j.t==="hello"){ok=true;$("code").blur();scrollTo(0,0);$("login").hidden=true;$("app").hidden=false;try{localStorage.setItem("pin",code)}catch(e){}
+  ev=j.hist||[];mutes=j.mutes||[];vips=new Set(j.vips);$("un").value=j.user||"";$("yt").value=(j.yt&&j.yt.src)||"";status=j.st;yts=j.yt&&j.yt.s;head();nums(j.cnt);pin(j.pin);draw()}
+ else if(j.t==="ev"){ev.push(j.ev);if(ev.length>100)ev.shift();nums(j.cnt);if(tab!=="mute"&&fit(j.ev))add(j.ev,true)}
+ else if(j.t==="cnt")nums(j.cnt);
+ else if(j.t==="st"){status=j.s;head()}
+ else if(j.t==="yt"){yts=j.s;head()}
+ else if(j.t==="join")$("join").textContent=j.u+" masuk";
+ else if(j.t==="mutes"){const gone=new Set(j.list.map(m=>m.uid));mutes=j.list;ev=ev.filter(e=>!(e.k==="chat"&&gone.has(e.uid)));draw()}
+ else if(j.t==="vips"){vips=new Set(j.list)}
+ else if(j.t==="pin")pin(j.pin);
+ else if(j.t==="msg")$("join").textContent=j.text;
+}
+function head(){const l=LIVE.includes(status),y=yts==="live";$("st").textContent=l||!y?ST[status]||status:"Live di YouTube";$("st").className=status==="live"||y?"live":"";$("live").textContent=l||y?"Berhenti":"Mulai";$("form").hidden=l||y}
+function nums(c){if(!c)return;for(const k of["like","coin","follow"])$(k).textContent=(c[k]||0).toLocaleString("id");$("viewer").textContent=(c.viewer||0)+Math.max(0,c.yv||0)}
+function pin(p){$("pin").hidden=!p;if(p)$("pin").textContent="📌 "+p.u+": "+p.m+" (ketuk untuk lepas)"}
+const fit=e=>tab==="all"||(tab==="chat"?e.k==="chat":e.k==="gift"||e.k==="heartme");
+function li(name,text,cls,tap){const l=document.createElement("li"),b=document.createElement("b");b.textContent=name+" ";l.append(b,text);l.className=cls||"";l.onclick=tap||null;return l}
+function add(e,live){
+ const L=$("list"),end=L.scrollHeight-L.scrollTop-L.clientHeight<80;
+ const text={chat:e.m,gift:"kirim "+e.g+" ×"+e.n,heartme:"kirim Heart Me ×"+e.n,follow:"mulai follow",share:"membagikan live",joinhl:"masuk live"}[e.k];
+ if(!text)return;
+ L.append(li((e.p==="yt"?"▶ ":"")+e.u,text,e.k==="chat"?"":e.k==="gift"||e.k==="heartme"?"gift":"note",e.k==="chat"?()=>menu(e):null));
+ while(L.children.length>100)L.firstChild.remove();
+ if(!live||end)L.scrollTop=L.scrollHeight;
+}
+function draw(){const L=$("list");L.replaceChildren();
+ if(tab==="mute"){if(!mutes.length)L.append(li("","Belum ada yang dibisukan."));mutes.forEach(m=>L.append(li(m.u,"· ketuk untuk buka","",()=>send({cmd:"unmute",uid:m.uid}))))}
+ else ev.filter(fit).forEach(e=>add(e))}
+function menu(e){
+ $("who").textContent=e.u+": "+e.m;const B=$("btns");B.replaceChildren();
+ const btn=(t,f)=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>{f&&f();$("act").close()};B.append(b)};
+ btn("Sematkan di overlay",()=>send({...e,cmd:"pin",id:e.ts}));
+ if(e.uid){const v=vips.has(e.uid);btn(v?"Cabut VIP":"Jadikan VIP",()=>send({cmd:"vip",uid:e.uid,u:e.u,on:v?0:1}));
+  btn("Bisukan 10 menit",()=>send({cmd:"mute",uid:e.uid,u:e.u,mins:10}));btn("Bisukan permanen",()=>send({cmd:"mute",uid:e.uid,u:e.u,mins:0}))}
+ btn("Batal");$("act").showModal();
+}
+$("go").onclick=()=>{code=$("code").value.trim();$("err").textContent="";if(ws){ws.onclose=null;ws.close()}connect()};
+$("live").onclick=()=>{if(LIVE.includes(status)||yts==="live"){if(confirm("Hentikan sambungan live?")){send({cmd:"stop"});yts="";head()}}else send({cmd:"start",user:$("un").value,yt:$("yt").value})};
+$("pin").onclick=()=>send({cmd:"unpin"});
+document.querySelector("nav").onclick=e=>{const f=e.target.dataset.f;if(!f)return;tab=f;for(const b of e.currentTarget.children)b.classList.toggle("on",b===e.target);draw()};
+if(code)connect();
+</script></html>

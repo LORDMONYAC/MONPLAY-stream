@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><title>Overlay Studio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--ac:#ffc93c;--bg:#0e211e;--tx:#eef3e6}
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent;overflow:hidden}
+body{font:600 1rem/1.25 system-ui,"Segoe UI",Roboto,sans-serif;color:var(--tx)}
+#r{position:fixed;left:16px;top:16px;width:calc(100% - 32px)}
+.card{background:var(--bg);border-radius:16px;padding:14px 18px;box-shadow:0 4px 18px #0008;border:2px solid #ffffff14}
+.ttl{font-size:1.1rem;color:var(--ac);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
+.bar{height:26px;background:#ffffff1c;border-radius:13px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--ac);border-radius:13px;transition:width .6s ease}
+.sub{display:flex;justify-content:space-between;margin-top:6px;font-size:1.05rem}
+.hit{animation:pulse .6s ease 6}
+@keyframes pulse{50%{transform:scale(1.04);box-shadow:0 0 28px var(--ac)}}
+.pr{margin:8px 0}.pr .l{display:flex;justify-content:space-between;gap:10px;margin-bottom:3px}.pr .bar{height:18px}
+.pr.top .bar>i{background:var(--ac)}.pr:not(.top) .bar>i{background:#ffffff66}
+.q li{margin:4px 0}.q ol{margin:0;padding-left:1.6em}.cur{font-size:1.3rem;margin-bottom:6px}.cur b{color:var(--ac)}
+.t{font-size:4rem;text-align:center;font-variant-numeric:tabular-nums;line-height:1.1}.t.low{color:#ff6b6b}.t.pause{opacity:.6}
+.b{animation:in .4s ease}@keyframes in{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.b .ic{font-size:1.5rem;margin-right:8px}
+.w{text-align:center}.w .nm{font-size:2.6rem;color:var(--ac);margin-top:4px;word-break:break-word}.w.fin .nm{animation:pulse .7s ease 4}html .w.multi .nm{white-space:pre-line;font-size:1.7rem;line-height:1.5}html .w.many .nm{font-size:1.1rem}html[data-th=pixel] .w.multi .nm{font-size:1rem;line-height:1.7}html[data-th=pixel] .w.many .nm{font-size:.75rem}
+.mu{opacity:.7;font-weight:500}
+[hidden]{display:none!important}
+@font-face{font-family:"Lilita One";src:url(/o/fonts/lilita-one.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Press Start 2P";src:url(/o/fonts/press-start-2p.woff2) format("woff2");font-display:swap}
+/* ===== tema (klasik = gaya dasar di atas); sama dengan tema alert/chat di cloud ===== */
+html[data-th=pixel]{--ps:inset -4px -4px 0 rgba(0,0,0,.35),inset 4px 4px 0 rgba(255,255,255,.14),6px 6px 0 #000}
+html[data-th=pixel] body{font-family:"Press Start 2P",ui-monospace,monospace;font-weight:400;line-height:1.6}
+html[data-th=pixel] .card{border-radius:0;border:4px solid var(--ac);box-shadow:var(--ps)}
+html[data-th=pixel] .ttl{font-size:.75rem;letter-spacing:.04em}
+html[data-th=pixel] .sub,html[data-th=pixel] .pr .l,html[data-th=pixel] .mu,html[data-th=pixel] .q li{font-size:.7rem}
+html[data-th=pixel] .cur{font-size:.85rem}
+html[data-th=pixel] .t{font-size:2.4rem}
+html[data-th=pixel] .w .nm{font-size:1.3rem;line-height:1.4}
+html[data-th=pixel] .bar{border-radius:0;border:3px solid #000;background:#0006}
+html[data-th=pixel] .bar>i{border-radius:0;transition:width .6s steps(10);background:repeating-linear-gradient(90deg,var(--ac) 0 10px,transparent 10px 12px)}
+html[data-th=pixel] .pr.top .bar>i{background:repeating-linear-gradient(90deg,var(--ac) 0 10px,transparent 10px 12px)}
+html[data-th=pixel] .pr:not(.top) .bar>i{background:repeating-linear-gradient(90deg,#ffffff88 0 10px,transparent 10px 12px)}
+html[data-th=neon] .card{background:linear-gradient(160deg,var(--bg),#000 230%);border:2px solid var(--ac);border-radius:16px;box-shadow:0 0 16px var(--ac2),0 0 44px var(--ach),inset 0 0 22px var(--ach)}
+html[data-th=neon] .ttl,html[data-th=neon] .t,html[data-th=neon] .w .nm,html[data-th=neon] .cur b{text-shadow:0 0 12px var(--ac)}
+html[data-th=neon] .bar{background:rgba(0,0,0,.45);border:1px solid var(--ac2)}
+html[data-th=neon] .bar>i{box-shadow:0 0 12px var(--ac)}
+html[data-th=neon] .pr:not(.top) .bar>i{box-shadow:none}
+html[data-th=glass] .card{background:linear-gradient(180deg,rgba(255,255,255,.18),transparent 45%),var(--bga);border:1px solid rgba(255,255,255,.3);border-radius:28px;box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.4)}
+html[data-th=glass] .bar{background:rgba(255,255,255,.18)}
+html[data-th=glass] .bar>i,html[data-th=glass] .pr.top .bar>i{background:linear-gradient(90deg,var(--ac),#fff)}
+html[data-th=comic] body{font-family:"Lilita One",system-ui,"Segoe UI",Roboto,sans-serif;font-weight:400}
+html[data-th=comic] .card{background:var(--bg);border:4px solid #000;border-radius:18px;box-shadow:6px 6px 0 #000}
+html[data-th=comic] .ttl{display:inline-block;background:var(--ac);color:var(--ink);border:3px solid #000;border-radius:12px;padding:0 .6em;transform:rotate(-2deg);box-shadow:3px 3px 0 #000;margin-bottom:12px}
+html[data-th=comic] .bar{background:#fff;border:3px solid #000}
+html[data-th=comic] .bar>i{border-right:3px solid #000}
+html[data-th=comic] .pr:not(.top) .bar>i{background:#b9b9b9}
+html[data-th=comic] .cur b,html[data-th=comic] .w .nm{display:inline-block;background:var(--ac);color:var(--ink);border:3px solid #000;border-radius:10px;padding:0 .4em}
+html[data-th=luxe] body{font-family:Georgia,"Times New Roman",serif}
+html[data-th=luxe] .card{border:3px solid transparent;border-radius:18px;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(135deg,#fff3b0,var(--ac) 35%,#8a6508 62%,#ffe27a) border-box;background-origin:border-box;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+html[data-th=luxe] .ttl{letter-spacing:.2em}
+html[data-th=luxe] .bar{background:rgba(245,196,81,.12);border:1px solid var(--ac2)}
+html[data-th=luxe] .bar>i,html[data-th=luxe] .pr.top .bar>i{background:linear-gradient(90deg,#8a6508,var(--ac),#fff3b0)}
+html[data-th=minimal] .card{background:var(--bg);border:1px solid rgba(255,255,255,.12);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+html[data-th=minimal] .ttl{font-size:.9rem;letter-spacing:.2em}
+html[data-th=minimal] .bar,html[data-th=minimal] .bar>i{height:8px;border-radius:4px}
+html[data-th=minimal] .bar{background:rgba(255,255,255,.12)}
+html[data-th=minimal] .pr .bar,html[data-th=minimal] .pr .bar>i{height:6px}
+/* keterbacaan di layar HP: isi lebih besar, nama panjang dipotong */
+.ttl{font-size:1.25rem}.sub{font-size:1.3rem;font-variant-numeric:tabular-nums}.pr .l{font-size:1.2rem}
+.q ol{padding-left:0}.q li{font-size:1.25rem;list-style-position:inside}.cur{font-size:1.6rem}
+.q li,.cur,.pr .l>*:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.card{text-shadow:0 1px 2px rgba(0,0,0,.6)}
+html[data-th=comic] .card,html[data-th=comic] .ttl{text-shadow:none}
+.nl{display:grid;grid-auto-flow:column;column-gap:14px;margin-top:6px}.nl>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+</style></head><body>
+<div id="r"></div>
+<script>
+(()=>{
+const MODE=(location.pathname.match(/\/o\/(\w+)/)||[])[1]||"goal",R=document.getElementById("r"),S={};let ws,bq=[],bT=0,wT=0;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const N=n=>Number(n||0).toLocaleString("id-ID");
+const lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
+function theme(t){if(!t)return;const H=document.documentElement,s=H.style;s.setProperty("--ac",t.ac);s.setProperty("--bg",t.bg);s.setProperty("--tx",t.tx);s.fontSize=(16*(t.fs||100)/100)+"px";
+ H.dataset.th=/^(pixel|neon|glass|comic|luxe|minimal)$/.test(t.n)?t.n:"default";s.setProperty("--ac2",t.ac+"99");s.setProperty("--ach",t.ac+"33");s.setProperty("--bga",t.bg+"cc");s.setProperty("--ink",lum(t.ac)>.55?"#111":"#fff")}
+const KIND={koin:"koin",like:"like",follow:"follow",share:"share"};
+function goal(){R.replaceChildren();const g=S.goal;if(!g||!g.on)return;const c=el("div","card"+(S.hit?" hit":""));c.append(el("div","ttl",g.title));
+ const span=g.target-g.prev,p=Math.max(0,Math.min(1,span>0?(g.cur-g.prev)/span:1)),b=el("div","bar"),f=el("i");f.style.width=(p*100)+"%";b.append(f);
+ const s=el("div","sub");s.append(el("span","",N(g.cur)+" / "+N(g.target)+" "+KIND[g.t]),el("span","",Math.floor(p*100)+"%"));c.append(b,s);R.append(c)}
+function poll(){R.replaceChildren();const p=S.poll;if(!p||!p.show)return;const c=el("div","card");c.append(el("div","ttl",p.q));
+ const mx=Math.max(0,...p.o.map(x=>x.n));p.o.forEach((x,i)=>{const pc=p.tot?Math.round(x.n*100/p.tot):0,r=el("div","pr"+(mx>0&&x.n===mx?" top":"")),l=el("div","l");l.append(el("span","",(i+1)+". "+x.t),el("span","",N(x.n)+" ("+pc+"%)"));
+  const b=el("div","bar"),f=el("i");f.style.width=pc+"%";b.append(f);r.append(l,b);c.append(r)});
+ c.append(el("div","mu",p.open?"Ketik angka pilihanmu di komentar":"Voting ditutup ("+N(p.tot)+" suara)"));R.append(c)}
+function queue(){R.replaceChildren();const q=S.queue;if(!q||!q.on)return;const c=el("div","card q");c.append(el("div","ttl","Antrian mabar ("+q.n+")"));
+ if(q.cur){const d=el("div","cur");d.append("Sedang main: ",el("b","",q.cur));c.append(d)}
+ if(q.list.length){R.append(c);names(c,q.list,true)}
+ else{c.append(el("div","mu","Ketik \""+q.kw+"\" di komentar untuk ikut"));R.append(c)}}
+// Daftar nama: isi ke bawah dulu; kalau penuh lanjut ke kolom baru. Huruf mengecil sendiri kalau nama makin banyak.
+function names(card,list,num){const g=el("div","nl");card.append(g);
+ const W=g.clientWidth,H=Math.max(60,innerHeight-g.getBoundingClientRect().top-56),base=parseFloat(getComputedStyle(document.documentElement).fontSize),
+  px=document.documentElement.dataset.th==="pixel",ratio=px?12:9,lh=px?1.8:1.45;
+ let f=base*(px?.9:num?1.25:2),rows,cols,fit;
+ for(;;f-=1){rows=Math.max(1,Math.floor(H/(f*lh)));fit=Math.max(1,Math.floor(W/(f*ratio)));cols=Math.ceil(list.length/rows);if(cols<=fit||f<=9)break}
+ cols=Math.min(cols,fit);if(!num){cols=Math.min(fit,list.length);while(cols>1&&Math.ceil(list.length/(cols-1))<=Math.min(rows,4))cols--}
+ const max=rows*cols,show=list.length>max?list.slice(0,max):list;rows=Math.ceil(show.length/cols);
+ g.style.cssText="font-size:"+f+"px;line-height:"+lh+";grid-template-rows:repeat("+rows+",auto);grid-template-columns:repeat("+cols+",minmax(0,1fr))";
+ show.forEach((n,i)=>g.append(el("div","",num?(i+1)+". "+n:n)));
+ if(list.length>show.length)card.append(el("div","mu","+"+N(list.length-show.length)+" lagi"))}
+let WIN=null;
+function entry(){const d=S.draw;if(WIN)return;R.replaceChildren();if(!d||!d.show)return;const c=el("div","card");
+ c.append(el("div","ttl","Peserta undian ("+N(d.n)+")"));c.append(el("div","mu",d.open?"Ketik \""+d.kw+"\" di komentar untuk ikut":"Pendaftaran ditutup"));R.append(c);
+ if(d.list&&d.list.length){names(c,d.list,false);if(d.n>d.list.length)c.append(el("div","mu","+"+N(d.n-d.list.length)+" peserta lain"))}}
+const pad=n=>String(n).padStart(2,"0");
+function timer(){const t=S.timer;if(!t||!t.on){R.replaceChildren();return}
+ const left=t.run?Math.max(0,t.endAt-Date.now()):t.left,s=Math.ceil(left/1000),h=Math.floor(s/3600),txt=(h?h+":":"")+pad(Math.floor(s/60)%60)+":"+pad(s%60);
+ let e=R.firstChild;if(!e){e=el("div","card");e.append(el("div","t"));R.replaceChildren(e)}
+ const d=e.firstChild;d.textContent=txt;d.className="t"+(t.run&&s<=10?" low":"")+(!t.run&&left>0?" pause":"")}
+function showB(){if(bT||!bq.length)return;const m=bq.shift(),c=el("div","card b");c.append(el("span","ic",m.kind==="welcome"?"👋":m.kind==="cmd"?"💬":"📢"),document.createTextNode(m.text));R.replaceChildren(c);
+ bT=setTimeout(()=>{R.replaceChildren();bT=0;setTimeout(showB,400)},m.secs*1000)}
+function win(w){clearTimeout(wT);WIN=w;R.replaceChildren();if(!w){entry();return}const c=el("div","card w"),nm=el("div","nm");c.append(el("div","ttl","Pemenang undian"),nm);R.append(c);
+ let i=0,d=60;const step=()=>{if(i<w.roll.length-1){nm.textContent=w.roll[i++];d+=i*6;wT=setTimeout(step,d)}else{const L=w.list||[w.n];nm.textContent=L.join("\n");if(L.length>1){c.querySelector(".ttl").textContent="Pemenang undian ("+L.length+" orang)";c.classList.add("multi");if(L.length>5)c.classList.add("many")}c.classList.add("fin")}};step()}
+const draw={goal,poll,queue,timer};
+draw.winner=entry;addEventListener("resize",()=>render());
+function render(){if(draw[MODE])draw[MODE]()}
+function set(k,d){S[k]=d;if(k==="th")theme(d);else if(k===MODE||(k==="draw"&&MODE==="winner"))render()}
+function conn(){ws=new WebSocket("ws://"+location.host+"/w");
+ ws.onmessage=e=>{let j;try{j=JSON.parse(e.data)}catch(x){return}
+  if(j.t==="h"){theme(j.s.th);Object.keys(j.s).forEach(k=>{S[k]=j.s[k]});render();if(MODE==="winner"&&j.win)win(j.win)}
+  else if(j.t==="w"){if(j.k==="banner"){if(MODE==="banner"){if(bq.length<3)bq.push(j.d);showB()}}
+   else if(j.k==="win"){if(MODE==="winner")win(j.d)}
+   else if(j.k==="goalhit"){if(MODE==="goal"){S.hit=1;render();setTimeout(()=>{S.hit=0;render()},4000)}}
+   else set(j.k,j.d)}};
+ ws.onclose=()=>setTimeout(conn,3000);ws.onerror=()=>ws.close()}
+if(MODE==="timer")setInterval(timer,250);
+conn();
+})();
+</script></body></html>
