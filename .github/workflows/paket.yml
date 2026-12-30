@@ -1,0 +1,31 @@
+name: Buat paket Windows
+on: workflow_dispatch
+jobs:
+  paket:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Pasang komponen
+        working-directory: listener
+        run: npm ci --omit=dev --no-audit --no-fund
+      - name: Coba jalankan (server lokal)
+        working-directory: listener
+        shell: pwsh
+        run: |
+          '{"openDock":false}' | Set-Content config.json
+          $p = Start-Process node -ArgumentList listener.js -PassThru
+          Start-Sleep 8
+          try { Invoke-WebRequest http://127.0.0.1:3900/overlay-alert -UseBasicParsing | Out-Null }
+          finally { Stop-Process -Id $p.Id -Force }
+          Remove-Item config.json, data, log.txt, state.json, viewers.json, studio.json, prefs.json -Recurse -Force -ErrorAction SilentlyContinue
+      - name: Susun paket
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory paket/node | Out-Null
+          Copy-Item (Get-Command node).Source paket/node/node.exe
+          Invoke-WebRequest "https://raw.githubusercontent.com/nodejs/node/$(node -v)/LICENSE" -OutFile paket/node/LICENSE
+          Copy-Item listener, web, MONPLAY.bat, README.md, CHANGELOG.md, LICENSE, PIHAK-KETIGA.md paket -Recurse
+      - uses: actions/upload-artifact@v4
+        with: { name: MONPLAY-stream-windows, path: paket }
